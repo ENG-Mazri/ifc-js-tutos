@@ -1,6 +1,7 @@
 import './style.css';
 import javascriptLogo from '../public/JavaScript.svg';
 import ifcLogo from '../public/ifc.png';
+import {IfcAPI} from 'web-ifc';
 
 document.querySelector('#app').innerHTML = `
   <div>
@@ -31,5 +32,46 @@ document.querySelector('#app').innerHTML = `
     <p class="read-the-docs">
       Click the logos to learn more about IFC and JavaScript
     </p>
+
+    <div class="upload-box">
+      <label for="ifc-input" class="upload-label">
+        📂 Choose an IFC file
+      </label>
+      <input
+        id="ifc-input"
+        type="file"
+        accept=".ifc"
+      />
+      <span class="file-hint">Supported format: .ifc</span>
+    </div>
   </div>
 `;
+
+const input = document.getElementById('ifc-input');
+
+input.addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  console.log(`[IFC file] name: ${file.name} - size: ${file.size}`);
+
+  const buffer = await file.arrayBuffer();
+  const ifcData = new Uint8Array(buffer);
+  console.log("[IFC DATA]: ", ifcData);
+
+  // Init IFC API
+  const ifcApi = new IfcAPI();
+  ifcApi.SetWasmPath("../node_modules/web-ifc/")
+
+  await ifcApi.Init();
+
+  // Open Model
+  const modelId = ifcApi.OpenModel(ifcData);
+
+  // Process IFC Data
+  const line = ifcApi.GetLine(modelId, 514, true, true, "BoundedBy");
+  console.log("Line: ", line)
+
+  // Close Model
+  ifcApi.CloseModel(modelId);
+});
