@@ -1,5 +1,5 @@
 import './style.css';
-import javascriptLogo from '../public/JavaScript.svg';
+import javascriptLogo from '../public/javascript.svg';
 import ifcLogo from '../public/ifc.png';
 
 document.querySelector('#app').innerHTML = `
